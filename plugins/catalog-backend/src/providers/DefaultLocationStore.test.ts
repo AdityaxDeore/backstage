@@ -15,10 +15,7 @@
  */
 
 import { TestDatabases } from '@backstage/backend-test-utils';
-import {
-  ANNOTATION_ORIGIN_LOCATION,
-  stringifyEntityRef,
-} from '@backstage/catalog-model';
+import { ANNOTATION_ORIGIN_LOCATION } from '@backstage/catalog-model';
 import { randomUUID as uuid } from 'node:crypto';
 import { applyDatabaseMigrations } from '../database/migrations';
 import {
@@ -28,10 +25,7 @@ import {
   DbSearchRow,
 } from '../database/tables';
 import { DefaultLocationStore } from './DefaultLocationStore';
-import {
-  computeLocationEntityRef,
-  locationSpecToLocationEntity,
-} from '../util/conversion';
+import { generateLocationEntityRef } from '../util/conversion';
 import { CatalogScmEventsServiceSubscriber } from '@backstage/plugin-catalog-node/alpha';
 import waitFor from 'wait-for-expect';
 
@@ -159,11 +153,9 @@ describe.each(databases.eachSupportedId())(
         };
 
         // Create the location initially
-        await store.createLocation(spec);
+        const { entityRef } = await store.createLocation(spec);
 
         // Seed a refresh_state row for the corresponding Location entity
-        const entity = locationSpecToLocationEntity({ location: spec });
-        const entityRef = stringifyEntityRef(entity);
         const entityId = uuid();
         const oldDate = new Date('2020-01-01T00:00:00Z');
         await knex<DbRefreshStateRow>('refresh_state').insert({
@@ -189,22 +181,37 @@ describe.each(databases.eachSupportedId())(
         );
       });
 
-      it('persists the correct location_entity_ref when creating a location', async () => {
+      it('gives each new location a random ref that it keeps when moved', async () => {
         const { store, knex } = await createLocationStore();
+        const oldTarget =
+          'https://github.com/backstage/demo/blob/master/catalog-info.yml';
         const created = await store.createLocation({
           type: 'url',
-          target:
-            'https://github.com/backstage/demo/blob/master/catalog-info.yml',
+          target: oldTarget,
         });
 
         const [row] = await knex<DbLocationsRow>('locations').where(
           'id',
           created.id,
         );
-        // Hardcoded expected value: sha1('url:<target>') lowercased via stringifyEntityRef
-        expect(row.location_entity_ref).toBe(
-          'location:default/generated-fa35d9c166e43ab7f4a7c59a00e88e4e8b5aba34',
+        expect(row.location_entity_ref).toMatch(
+          /^location:default\/generated-[0-9a-f]{40}$/,
         );
+        expect(created.entityRef).toBe(row.location_entity_ref);
+
+        // The ref stays with the location when it moves, so a new location
+        // at the old target must not get the same one
+        const moved = await store.updateLocation(created.id, {
+          type: 'url',
+          target:
+            'https://github.com/backstage/demo/blob/main/catalog-info.yml',
+        });
+        expect(moved.entityRef).toBe(created.entityRef);
+        const recreated = await store.createLocation({
+          type: 'url',
+          target: oldTarget,
+        });
+        expect(recreated.entityRef).not.toBe(created.entityRef);
       });
     });
 
@@ -351,10 +358,7 @@ describe.each(databases.eachSupportedId())(
           id: locationId,
           type: 'url',
           target: 'https://example.com',
-          location_entity_ref: computeLocationEntityRef(
-            'url',
-            'https://example.com',
-          ),
+          location_entity_ref: 'location:default/generated-example',
         });
 
         await expect(
@@ -363,8 +367,7 @@ describe.each(databases.eachSupportedId())(
           id: locationId,
           type: 'url',
           target: 'https://example.com',
-          entityRef:
-            'location:default/generated-7ade06d301ec98b80352203e9969e7640dc618b8',
+          entityRef: 'location:default/generated-example',
         });
 
         await expect(
@@ -406,10 +409,7 @@ describe.each(databases.eachSupportedId())(
           id: locationId,
           type: 'url',
           target: 'https://example.com',
-          location_entity_ref: computeLocationEntityRef(
-            'url',
-            'https://example.com',
-          ),
+          location_entity_ref: generateLocationEntityRef(),
         });
 
         await expect(
@@ -1026,10 +1026,7 @@ describe.each(databases.eachSupportedId())(
             id: location.id,
             type: location.type,
             target: location.target,
-            location_entity_ref: computeLocationEntityRef(
-              location.type,
-              location.target,
-            ),
+            location_entity_ref: location.entityRef,
           });
         }
 

@@ -30,7 +30,7 @@ import {
   EntityProviderConnection,
 } from '@backstage/plugin-catalog-node';
 import {
-  computeLocationEntityRef,
+  generateLocationEntityRef,
   locationSpecToLocationEntity,
 } from '../util/conversion';
 import { LocationInput, LocationStore } from '../service/types';
@@ -102,7 +102,7 @@ export class DefaultLocationStore implements LocationStore, EntityProvider {
         id: uuid(),
         type: input.type,
         target: input.target,
-        location_entity_ref: computeLocationEntityRef(input.type, input.target),
+        location_entity_ref: generateLocationEntityRef(),
       };
 
       await tx<DbLocationsRow>('locations').insert(inner);
@@ -511,7 +511,7 @@ export class DefaultLocationStore implements LocationStore, EntityProvider {
           id: uuid(),
           type: 'url',
           target: url,
-          location_entity_ref: computeLocationEntityRef('url', url),
+          location_entity_ref: generateLocationEntityRef(),
         }));
 
       if (newLocations.length) {
