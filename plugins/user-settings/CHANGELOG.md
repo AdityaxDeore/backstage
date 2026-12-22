@@ -1,5 +1,13 @@
 # @backstage/plugin-user-settings
 
+## 0.9.11-next.1
+
+### Patch Changes
+
+- b3007ac: The profile, appearance and identity cards now use Backstage UI. Errors in these cards propagate to the nearest enclosing error boundary.
+- Updated dependencies
+  - @backstage/core-components@0.18.18-next.1
+
 ## 0.9.11-next.0
 
 ### Patch Changes

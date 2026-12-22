@@ -273,7 +273,9 @@
     "config-installation-root",
     "config-loader-shared-typescript",
     "create-app-1797935559",
+    "create-app-1797982396",
     "deprecate-horizontal-scroll-grid",
+    "deprecate-info-card",
     "deprecate-oauth-request-dialog",
     "devtools-target-roots",
     "devtools-translatable-page-titles",
@@ -281,6 +283,7 @@
     "dynamic-plugins-without-cli-node",
     "entity-switch-repeated-requests",
     "explicit-component-types",
+    "funny-trees-roll",
     "github-auth-callback-v6",
     "gitlab-auth-persist-scopes",
     "gitlab-org-user-create-bot-filter",
@@ -311,6 +314,7 @@
     "repo-tools-project-tools",
     "repo-tools-run-without-shell",
     "scaffolder-react-stepper-omit-extra-data",
+    "scheduler-abort-signal-azure",
     "scheduler-abort-signal-cloud",
     "scheduler-abort-signal-github",
     "scheduler-abort-signal-sqs",
@@ -323,6 +327,7 @@
     "techdocs-build-memory-leak",
     "translatable-page-titles",
     "ui-card-bottom-fade",
-    "ui-table-first-last-pages"
+    "ui-table-first-last-pages",
+    "user-settings-cards"
   ]
 }

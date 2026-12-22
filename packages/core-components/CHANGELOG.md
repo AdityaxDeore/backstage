@@ -1,5 +1,11 @@
 # @backstage/core-components
 
+## 0.18.18-next.1
+
+### Patch Changes
+
+- b3007ac: Deprecated `InfoCard`, `InfoCardVariants`, `InfoCardClassKey` and `CardActionsTopRightClassKey`. Use `Card`, `CardHeader`, `CardBody` and `CardFooter` from `@backstage/ui`. The new card does not provide an error boundary.
+
 ## 0.18.18-next.0
 
 ### Patch Changes
